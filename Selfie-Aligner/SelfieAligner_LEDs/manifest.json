@@ -1,0 +1,24 @@
+{
+    "Name": "selfiealigner_leds",
+    "Manufacturer": "Selfie Aligner software team",
+    "Version": "0.1.0",
+    "Type": "VApp",
+    "Language":
+    {
+        "Title":
+        {
+            "en": "SelfieAligner_LEDs",
+            "de": "SelfieAligner_LEDs"
+        },
+        "Brief":
+        {
+            "en": "Write-only PCF8574N LED control using rio OUT 1 and OUT 2",
+            "de": "Rein schreibende PCF8574N-LED-Steuerung über rio OUT 1 und OUT 2"
+        },
+        "Description":
+        {
+            "en": "Controls the Selfie Aligner red, X and O LED channels through a PCF8574N. Required mapping: camera pin 7 / OUT 1 to SCL, camera pin 8 / OUT 2 to SDA, PCF P7 to red, P6 to X and P5 to O. Provides manual ON/OFF, ALL OFF, a one-shot walking test and a full bring-up test. Uses slow software-generated write-only I2C-style transactions. ACK is clocked but cannot be read, so physical verification is required. Startup and normal termination request all ports high/off and release the two bus lines.",
+            "de": "Steuert die roten, X- und O-LED-Kanäle des Selfie Aligners über einen PCF8574N. Erforderliche Zuordnung: Kamerapin 7 / OUT 1 an SCL, Kamerapin 8 / OUT 2 an SDA, PCF P7 an Rot, P6 an X und P5 an O. Bietet manuelles EIN/AUS, ALLE AUS, einen einmaligen Lauftest und einen vollständigen Inbetriebnahmetest. Verwendet langsame, per Software erzeugte, rein schreibende I2C-artige Übertragungen. Das ACK wird getaktet, kann aber nicht gelesen werden; eine physische Überprüfung ist daher erforderlich. Beim Start und beim normalen Beenden werden alle Ports auf High/Aus gesetzt und die beiden Busleitungen freigegeben."
+        }
+    }
+}

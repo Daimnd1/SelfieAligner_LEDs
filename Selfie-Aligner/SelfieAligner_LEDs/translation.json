@@ -1,0 +1,20 @@
+{
+    "visionduration":
+    {
+        "Title":
+        {
+            "en": "Image processing time (ms)",
+            "de": "Bildverarbeitungszeit (ms)"
+        },
+        "Brief":
+        {
+            "en": "Time the vision step needed",
+            "de": "Benötigte Zeit des Vision-Schritts"
+        },
+        "Description":
+        {
+            "en": "Template result of the image pipeline. The LED control does not depend on it.",
+            "de": "Vorlagen-Ergebnis der Bildverarbeitungs-Pipeline. Die LED-Steuerung hängt nicht davon ab."
+        }
+    }
+}

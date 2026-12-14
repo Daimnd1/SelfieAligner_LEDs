@@ -2,7 +2,7 @@
 // Simulates the two I2C lines, decodes the frames the driver produces, and
 // checks them against the PCF8574 datasheet (SCPS068K) timing minimums.
 //
-// Build & run:  g++ -std=c++11 -Wall -Wextra -o host_test host_test.cpp && ./host_test
+// Build & run:  g++ -std=c++11 -Wall -Wextra -I.. -o host_test host_test.cpp && ./host_test
 
 #include "pcf8574_led.hpp"
 #include <cstdio>
