@@ -1,6 +1,6 @@
 // Orthographic triangle rasterizer. Coordinates in mm, Z toward the lens.
 const canvas=$('scene'), ctx=canvas.getContext('2d'), tau=Math.PI*2;
-let covered=true,yaw=1.02,pitch=.24,zoom=1,split=0,levels=[0,0,0],pending=false;
+let covered=true,yaw=.85,pitch=.24,zoom=1,split=0,levels=[0,0,0],pending=false;
 function redraw(){
     if(!pending) requestAnimationFrame(()=>{pending=false;render()});
     pending=true;
@@ -12,17 +12,16 @@ function render(){
     if(!w||!h)return;
     const img=ctx.createImageData(w,h), pixels=new Uint32Array(img.data.buffer);
     const depth=new Float32Array(w*h).fill(-1e5);
-    const scale=Math.min(w/(173+split*120),h/(148+split*24))*zoom;
+    const scale=Math.min(w/(183+split*120),h/(134+split*24))*zoom;
     const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
     let lights=[];
     let axis=0;
     function project(x,y,z){
         if(axis===1)[x,y,z]=[z,y,x];
         if(axis===2)[x,y,z]=[x,z,y];
-        y+=6;
-        z+=split?5:3;
+        z+=split?-6:3;
         const q=z*cy-x*sy;
-        return [w/2+scale*(x*cy+z*sy),h/2+scale*(sp*q-cp*y),q*cp+sp*y];
+        return [w/2+scale*(x*cy+z*sy),h*.52+scale*(sp*q-cp*y),q*cp+sp*y];
     }
     function triangle(a,b,c,color,shine=0){
         const dx=b[0]-a[0],dy=b[1]-a[1],dz=(b[2]-a[2])*scale;
@@ -100,47 +99,54 @@ function render(){
             prev=ring;
         }
     }
-    // Silver rio body with side markings and a squared rear connector cover.
-    box(0,0,0,44,34,73,0xd9d6ce,1);
+    // The mounting plates belong to the camera. The robot wrist is omitted.
+    const sage=0xa6bdb6, alloy=0xb6c8c8, rose=0xe6bbb3;
+    box(0,0,0,44,34,73,0xdedcdb,1.5);
     box(0,0,-35,45,35,3.2,trim,.65);
-    box(0,0,rear,46,36,29,black,1.3);
-    box(0,0,rear-13,46.4,36.4,2.4,trim,.5);
-    for(let x of [-11,11]){
-        tube(x,0,rear-20,7.6,6,steel);
-        tube(x,0,rear-22,6.4,2,trim);
-        for(let i=0;i<8;i++)tube(x+3.8*Math.cos(tau*i/8),3.8*Math.sin(tau*i/8),rear-22.4,.55,1,gold,8);
-    }
-    const lettering=['111 11110 01111 10001 10001 11111','010 10001 10000 11001 01010 00100','010 10001 01110 10101 00100 00100','010 10001 00001 10011 01010 00100','111 11110 11110 10001 10001 00100'];
-    for(let side of [-1,1]){
-        lettering.forEach((line,j)=>[...line].forEach((bit,i)=>{
-            if(bit==='1')box(side*22.04,1.5-j*.68,-side*(i-16)*.68,.12,.7,.7,trim);
-        }));
-    }
-    axis=2;
-    for(let x of [-17,17])for(let z of [-29,18,rear-9,rear+9]){
-        let h=z<-36?18.1:17.05;
-        tube(x,z,h,1.65,.14,grey,20);tube(x,z,h+.14,.84,.1,trim,6);
-    }
-    // Tabletop pivot base and transverse locking screws.
-    shell(-55,[[0,0,0],[28,10,0,trim],[30,12,2,black],[30,12,12,black],[28,10,14,edge],[0,0,14,black]],0,4);
-    tube(0,4,-41,19,3,trim);
-    for(let x of [-21,21])for(let z of [-16,24]){
-        tube(x,z,-41,4,.34,trim,24);tube(x,z,-40.66,2.7,.22,steel,20);tube(x,z,-40.44,1.45,.1,trim,6);
-    }
-    axis=0;
-    box(0,-29,0,37,23,37,black,3);
-    for(let side of [-1,1]){
-        box(side*21,-23,0,6,20,32,black,1.5);
-        axis=1;
-        tube(0,-27,side<0?-24.2:18,13,6.2,black);
-        tube(0,-27,side<0?-25:24.2,8,.8,trim);
-        tube(0,-27,side<0?-27:25,6.9,2,gold);
-        tube(0,-27,side<0?-27.2:27,3,.2,0x6c502a,6);
-        tube(4,-48,side<0?-30.3:30,5,.3,grey);
-        tube(4,-48,side<0?-30.5:30.3,4,.2,trim);
+    box(0,0,rear,46,36,29,rose,1.5);
+    box(0,0,rear-14,45.6,35.6,2,0x956e68,.6);
+    box(0,0,rear-14.7,45.3,35.3,1.5,0xf2cdc4,.7);
+    for(const y of [-11,11])tube(0,y,rear-15.6,.62,.2,grey,16);
+    const bracketEnd=23, bracketBack=-65;
+    box(0,-19,-21,62+26*split,3,88,alloy,.5);
+    box(0,-25,-24,32,9,72,0xc5a994,1);
+    for(const side of [-1,1]){
+        const x=side*(31+split*13);
+        box(x,-2,-21,2,31,88,alloy,.45);
+        box(x,-18,-21,2.2,1,88,grey,.2);
+        // Extrude the tapered lower flange along X.
+        const outline=[[bracketBack,-18.5],[bracketEnd,-18.5],[bracketEnd,-28],
+            [10,-38],[-56,-38],[bracketBack,-29]];
+        const face=dx=>outline.map(([z,y])=>project(x+dx,y,z));
+        const a=face(-1),b=face(1);
+        for(let i=0;i<a.length;i++){
+            const j=(i+1)%a.length;
+            quad(a[i],a[j],b[j],b[i],0x849899);
+            for(const panel of [a,b])triangle(panel[0],panel[i],panel[j],alloy);
+        }
+        axis=2;
+        for(const z of [-56,-37,-18,1,13]){
+            tube(side*(26+split*13),z,-21,2.1,4,grey,24);
+            tube(side*(26+split*13),z,-21.15,1.35,4.3,steel,16);
+        }
         axis=0;
     }
-    axis=0;
+    // Rasterize the two-line marking against the same depth buffer as the shell.
+    function mark(x,y,z,dx,dz,width){
+        const label=document.createElement('canvas');
+        label.width=256;label.height=144;
+        const pen=label.getContext('2d');
+        pen.font='bold 68px Arial';pen.textAlign='center';
+        pen.fillText('Selfie',128,58);pen.fillText('Aligner',128,122);
+        const mask=pen.getImageData(0,0,256,144).data;
+        for(let j=0;j<144;j++)for(let i=0;i<256;i++){
+            if(mask[4*(j*256+i)+3]<128)continue;
+            const u=(i-128)*width/256;
+            const [px,py,d]=project(x+dx*u,y+(72-j)*width/256,z+dz*u);
+            const k=Math.round(py)*w+Math.round(px);
+            if(px>=0&&px<w-1&&d>=depth[k]-.5)pixels[k]=0xff292529;
+        }
+    }
     if(split){
         const z=-37-19*split;
         box(0,0,z,42,32,1.6,board);
@@ -159,16 +165,22 @@ function render(){
     const closed=covered&&!split;
     if(covered){
         const z=front+split*43;
-        shell(z,[[24,24,-23],[36,10,-23,black],[39,13,-22,edge],[41,15,-19,black],
-            [41,15,10,black],[40.6,14.6,12,black],[39.5,13.5,13.7,edge],[38,12,14.3,edge],
-            [33.8,33.8,14.3,black],[33,33,13.5,trim],[33,33,10,trim],[34,34,8,edge],
-            [35,35,7,trim],[35,35,-15,trim],[24,24,-23,black]]);
-        for(let x of [-30,30])for(let y of [-30,30]){
-            tube(x,y,z+14.32,2.45,.08,trim,24);
-            tube(x,y,z+14.4,1.48,.08,0x484346,20);
-            tube(x,y,z+14.48,.89,.08,0x100e12,6);
+        shell(z,[[22,1,-24],[36,13,-24,sage],[39,16,-23,sage],[41,18,-20,sage],
+            [41,18,-18,0xc3dbd0],[40.6,17.6,-17.6,grey],[41,18,-17.2,sage],
+            [41,18,10,sage],[40,17,11,sage],[35,35,11,edge],[35,35,-16,edge],[22,1,-24,sage]]);
+        // Dark rubber lip around the inset grey faceplate.
+        shell(z,[[39,16,9],[41.5,18.5,10,trim],[42,19,11,edge],[42,19,14,black],
+            [41,18,15,edge],[38,15,15,black],[37,14,14,edge],[37,14,12,trim],
+            [33.6,33.6,12,0x929092],[33,33,11.4,grey],[33,33,8,edge],[39,16,9,trim]]);
+        for(const sign of [-1,1])box(0,sign*19.5,z-23.9,44,5,.4,sage);
+        for(const x of [-29,29])for(const y of [-29,29]){
+            tube(x,y,z+12.02,2.75,.1,trim,32);
+            tube(x,y,z+12.13,2.24,.2,0xaaa7a4,24);
+            tube(x,y,z+12.34,1.05,.1,edge,6);
         }
+        if(Math.abs(sy)>.12)mark(-Math.sign(sy)*41.1,0,z-3,0,Math.sign(sy),26);
     }
+    if(cy<-.12)mark(0,0,rear-15.55,-1,0,24);
     shell(front,[[0,0,-10],[34,10,-10,trim],[36,12,-8,black],[36,12,1,black],[35,11,2,edge],[0,0,2,closed?0x26212b:0x154744]]);
     if(!closed)for(let x of [-31,31])for(let y of [-31,31]){
         tube(x,y,front+2,1.55,1,steel,20);
@@ -186,12 +198,12 @@ function render(){
         if(value)lights.push([...project(x,y,z+2.8),r,value,red]);
     }
     layout.forEach(([x,y],i)=>lamp(x,y,front+2.1,2.5,i<24?2:1));
-    for(let i=0;i<32;i++)lamp(20*Math.cos(i*tau/32),20*Math.sin(i*tau/32),front+4,1.32,0);
+    for(let i=0;i<24;i++)lamp(21*Math.cos(i*tau/24),21*Math.sin(i*tau/24),front+4,1.95,0);
     if(closed){
         const red=levels[0]/100;
-        lathe(0,0,front,[[16,6],[16,7,0x752227,red],[17,8,0xa52b32,red],[21,8,0xad2836,red],[22,7,0x762128,red],[22,6,0x512026]],80);
+        lathe(0,0,front,[[18,4],[18,7,0x634649,red],[19,8,0xd6a7af,red],[23,8,0xe0b5bc,red],[24,7,0x895e65,red],[24,4,0x512026]],80);
         lights=lights.filter(l=>!l[5]);
-        if(red)for(let i=0;i<72;i++)lights.push([...project(19*Math.cos(i*tau/72),19*Math.sin(i*tau/72),front+8.1),2.35,red*.62,true]);
+        if(red)for(let i=0;i<72;i++)lights.push([...project(21*Math.cos(i*tau/72),21*Math.sin(i*tau/72),front+8.1),2.35,red*.62,true]);
     }
     ctx.putImageData(img,0,0);
     ctx.globalCompositeOperation='lighter';

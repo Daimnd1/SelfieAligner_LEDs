@@ -191,8 +191,8 @@ function switchTo(n){
 }
 $('v1').onclick=()=>switchTo(1);$('v2').onclick=()=>switchTo(2);
 $('face').onclick=()=>{yaw=pitch=0;zoom=1;split=0;update()};
-$('iso').onclick=()=>{yaw=1.02;pitch=.24;zoom=1;split=0;update()};
-$('explode').onclick=()=>{split=1-split;yaw=split?1.08:1.02;pitch=.24;zoom=1;update()};
+$('iso').onclick=()=>{yaw=.85;pitch=.24;zoom=1;split=0;update()};
+$('explode').onclick=()=>{split=1-split;yaw=split?1.08:.85;pitch=.24;zoom=1;update()};
 $('cover').onclick=()=>{covered=!covered;update()};
 function update(){
     $('cover').textContent=covered?'Remove cover':'Fit cover';
