@@ -1,0 +1,20 @@
+{
+    "reloadlightconfig":
+    {
+        "Title":
+        {
+            "en": "Reload light config",
+            "de": "Lichtkonfiguration neu laden"
+        },
+        "Brief":
+        {
+            "en": "Reads selfie_light.ini again",
+            "de": "Liest selfie_light.ini erneut ein"
+        },
+        "Description":
+        {
+            "en": "Reads selfie_light.ini and applies the new LED settings. If the file contains errors, the last valid settings stay active and the errors are written to the vision app log.",
+            "de": "Liest selfie_light.ini und übernimmt die neuen LED-Einstellungen. Enthält die Datei Fehler, bleiben die letzten gültigen Einstellungen aktiv und die Fehler werden ins Log geschrieben."
+        }
+    }
+}

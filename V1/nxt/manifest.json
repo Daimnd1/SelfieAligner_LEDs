@@ -1,0 +1,24 @@
+{
+    "Name": "selfielight",
+    "Manufacturer": "SDU Experts in Teams - Selfie Aligner",
+    "Version": "0.1.0",
+    "Type": "VApp",
+    "Language":
+    {
+        "Title":
+        {
+            "en": "Selfie Aligner Light",
+            "de": "Selfie Aligner Beleuchtung"
+        },
+        "Brief":
+        {
+            "en": "PWM control of the calibration-tag LEDs",
+            "de": "PWM-Steuerung der LEDs für das Kalibrier-Tag"
+        },
+        "Description":
+        {
+            "en": "Drives the LED illumination of the Selfie Aligner camera tool through Opto OUT 1 and Opto OUT 2. Frequency and intensity are read from selfie_light.ini.",
+            "de": "Steuert die LED-Beleuchtung des Selfie-Aligner-Kamerawerkzeugs über Opto OUT 1 und Opto OUT 2. Frequenz und Intensität werden aus selfie_light.ini gelesen."
+        }
+    }
+}

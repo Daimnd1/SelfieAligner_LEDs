@@ -1,0 +1,2 @@
+Selfie Aligner Light vision app - SDU Experts in Teams 2026 student project.
+For internal use within the project with 4TECH Robotics ApS.

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Selfie Aligner · Virtual lighting bench</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:#172632;font:14px 'Segoe UI',sans-serif}
+main{max-width:1510px;margin:auto;padding:0 3vw 18px}
+header,nav,.row,footer,.tools,.spread{display:flex;align-items:center;gap:10px}header,.spread,footer{justify-content:space-between}
+header{padding:22px 0}h1{font-size:23px;letter-spacing:-.8px;margin:0}h2{font-size:18px;margin:0 0 5px;letter-spacing:-.4px}
+small,p,footer{color:#596b77;font-size:13px;line-height:1.5}p{margin:4px 0 14px}b{font-weight:600}
+.tag,code,.tagline,output{font:12px Consolas,monospace;letter-spacing:.3px}
+.tag{color:#026453;background:#d7f3ea;border-radius:30px;padding:7px 13px}
+.mark{height:36px;width:36px;background:radial-gradient(circle,#1a2e3b 19%,#61e7c6 21% 31%,#1a2e3b 33%);border-radius:10px}
+nav{background:#e1e6e9;border-radius:10px;padding:4px;gap:3px}
+button,select,.file{font:600 13px 'Segoe UI';border:1px solid #d5dfe3;border-radius:8px;background:white;color:inherit;padding:10px 14px;cursor:pointer}
+button:hover,.file:hover{border-color:#0f9981;background:#eefaf7}button:disabled{opacity:.55}
+nav button{background:none;border-color:transparent;color:#50606e}nav .active{background:white;color:#132430;box-shadow:0 1px 3px #0001}
+section{display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:16px}
+aside,article,.view{background:white;border:1px solid #dce3e6;border-radius:15px;overflow:hidden}
+.view{position:relative;background:radial-gradient(ellipse at 49% 44%,#394e61,#192b3b 62%,#11202e);color:white;min-height:480px}
+.view:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#accbe529 1px,transparent 1px);background-size:22px 22px}
+canvas{width:100%;height:100%;position:absolute;inset:0;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+.top,.base{position:absolute;left:20px;right:20px;pointer-events:none}.top{top:18px}.base{bottom:17px}
+.tagline{color:#a3b7c7;font-size:11px;letter-spacing:1.2px;text-transform:uppercase}
+.tools{pointer-events:auto;gap:5px}.tools button{background:#142637dc;color:#eee;border:1px solid #ffffff35;padding:7px 11px;font-weight:500}
+.tools button:hover,.tools .active{background:#356052;border-color:#63e6c0}
+aside,article{padding:20px}.control{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;margin:9px 0;padding:12px;line-height:1.6}
+.control span:before{content:'';display:inline-block;width:10px;height:10px;margin-right:10px;border-radius:50%;background:#9ab0bc}
+#red span:before{background:#eb505a}.control.on{background:#e5faf3;border-color:#48b398;color:#075c4e}
+.control code{font-weight:bold}.primary{background:#087665;color:white;border-color:#087665;flex:1}.primary:hover{background:#095e52}
+hr{border:0;border-top:1px solid #e1e7e9;margin:16px 0}
+select{padding:7px;font-weight:400;max-width:183px}
+#note{font-size:12px;color:#546678;margin:11px 0 0}.bad{color:#b44920!important}
+article{margin-top:16px;display:grid;grid-template-columns:1fr 320px;gap:26px}svg{width:100%;height:86px;display:block;margin:6px 0}
+#stats{border-left:1px solid #dce3e6;padding-left:24px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#stats b{display:block;font:600 18px Consolas,monospace;margin-top:4px}
+footer{padding-top:13px;font-size:12px}
+input[type=range]{accent-color:#087665;width:100%;margin:8px 0 12px}.file{display:block;text-align:center}
+details{margin:8px 0}summary{cursor:pointer;font-weight:600}textarea{width:100%;height:185px;font:12px Consolas}
+[hidden]{display:none!important}
+@media(max-width:970px){header{flex-wrap:wrap}section{grid-template-columns:1fr 310px}.tagline{letter-spacing:0}.base small{display:none}.top{display:block}.tools{flex-wrap:wrap}.tools button{font-size:11px;padding:6px}.tools{margin-top:8px}article{grid-template-columns:1fr 260px}}
+@media(max-width:760px){section,article{display:block}.view{min-height:370px}aside{margin-top:12px}nav{order:3;width:100%}nav button{flex:1}#stats{border:0;padding:12px 0}footer{display:block}h1{font-size:18px}.tag{font-size:10px}}
+#playback{margin:12px 0;border-top:1px solid #dce3e6;padding-top:12px}
+#playback button{padding:7px 10px}
+#slow[aria-pressed=true]{background:#087665;color:white}
+#phase{margin:3px 0 0}
+#pulse{font:12px Consolas,monospace;display:block;margin-top:7px;color:#074e48}
+#limitInfo{display:block;margin:-5px 0 10px;font-size:12px}
+#time{white-space:normal}
+</style>
+<main>
+<header><div class="row"><div class="mark"></div><div><h1>Selfie Aligner</h1><small>Virtual lighting bench</small></div></div>
+<nav><button id="v1">V1 &nbsp; Direct PWM</button><button id="v2" class="active">V2 &nbsp; PCF8574N</button></nav><span class="tag" id="mode"></span></header>
+<section><div class="view">
+<canvas id="scene" aria-label="Rotatable camera assembly"></canvas>
+<div class="top spread"><span class="tagline">IDS NXT rio &nbsp; / &nbsp; Prototype</span>
+<div class="tools"><button id="face">Front</button><button id="iso">Isometric</button><button id="cover">Remove cover</button><button id="explode">Explode</button><button id="save">Save PNG</button></div></div>
+<div class="base spread"><span class="tagline" id="legend">Drag to orbit · Scroll to zoom</span><small id="hint" style="color:#bfd5e3">Cover hides X LEDs</small></div>
+</div>
+<aside>
+<div id="serial">
+<h2>LED controller</h2><p>SelfieAligner_LEDs 0.1.0 · e0441fa</p>
+<button id="red" class="control"><span>Red ring</span><code>P7 · OFF</code></button>
+<button id="corner" class="control"><span>X &nbsp; Corner spots</span><code>P6 · OFF</code></button>
+<button id="ring" class="control"><span>O &nbsp; White ring</span><code>P5 · OFF</code></button>
+<div class="row"><button class="primary" id="walk">▶ &nbsp; Walking test</button><button id="all">All on</button><button id="off">All off</button></div>
+<button id="full" style="width:100%;margin-top:9px">Full bring-up test · 7 patterns</button>
+<hr>
+<div class="spread"><b>Receiver</b><select id="fault"><option value="ok">Connected · 0x20</option><option value="addr">Wrong address · 0x21</option><option value="missing">Disconnected</option></select></div>
+<p id="note"></p>
+</div>
+<div hidden id="pwm">
+<h2>Direct PWM</h2><p>OUT 1 → red &nbsp; / &nbsp; OUT 2 → X + O (assumed)</p>
+<div id="sliders"></div>
+<small id="limitInfo"></small>
+<div id="playback">
+<div class="row"><button id="slow" aria-pressed="false">Slow motion · 1,000×</button><button hidden id="pause">Pause</button></div>
+<div id="timeline" hidden><output id="pulse"></output><input id="phase" aria-label="Target time in microseconds" type="range" min="0" max="9999" value="0"><small>Drag to inspect a pulse. 1 ms plays in 1 second.</small></div>
+</div>
+<div class="row"><button class="primary" id="example">Run sample INI</button><button id="stop">All off</button></div>
+<details id="editor"><summary>Load or edit INI</summary><input type="file" id="file" accept=".ini,.txt"><textarea id="config"></textarea><button id="apply">Apply INI</button></details>
+<small id="measurement"></small>
+</div>
+<div id="error" role="alert" class="bad"></div>
+</aside></section>
+<article><div><div class="spread"><h2 id="signal"></h2><code id="time"></code></div>
+<svg id="scope" viewBox="0 0 720 86" preserveAspectRatio="none"></svg>
+<small id="caption"></small></div><div id="stats"></div></article>
+<footer><span>4TECH &nbsp; / &nbsp; Selfie Aligner PoE &nbsp; · &nbsp; Experts in Teams 2026</span><span>Simulated outputs only &nbsp; · &nbsp; No camera connection</span></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),layout=@@LAYOUT@@;
+const [frames,ini,sample]=@@DATA@@;
+@@MODEL@@
+@@APP@@
+</script></html>
