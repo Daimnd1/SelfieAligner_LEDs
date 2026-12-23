@@ -1,4 +1,4 @@
-const live=location.protocol==='http:', hex=n=>'0x'+n.toString(16).toUpperCase().padStart(2,'0');
+const hex=n=>'0x'+n.toString(16).toUpperCase().padStart(2,'0');
 $('mode').textContent=live?'●  Local C++':'●  Offline replay';
 let version=2,mask=0,latched=0,token=0,timer,walking=false,settings=[1000,80,0,0];
 const buttons=['red','corner','ring'];
@@ -44,7 +44,7 @@ async function write(n,auto=false){
             return latched&bit?100:0;
         });
         $('note').className=ok?'':'bad';
-        $('note').textContent=ok?'The model follows decoded writes. The driver cannot read acknowledgements.':'Write ignored. Buttons show requests. The powered receiver holds its previous state, even after All off. Reconnect to resend.';
+        $('note').textContent=ok?'Simulation assumes active-low LED control. The driver cannot read acknowledgements.':'Write ignored. Buttons show requests. The powered receiver holds its previous state, even after All off. Reconnect to resend.';
         const trace=s=>Array.from(s,(c,i)=>[i/s.length,+c]);
         plot('I²C transmitter','1 ms / phase · '+clock.length+' ms','Pin 7 = SCL · Pin 8 = SDA · Both ACK slots show released SDA. Timing uses a virtual clock.',
             [['Write address',hex(address)],['Data byte',hex(data)],['Requested P7–P5',(data>>5).toString(2).padStart(3,'0')],['Latched byte',hex(255-(latched<<5))]],

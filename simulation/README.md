@@ -2,9 +2,11 @@
 
 ## Demonstration
 
-On Windows, put Python 3.12 and MSYS2 UCRT64 g++ on PATH. Double-click Start.cmd to compile and launch. Keep the console open while presenting. The local server binds only to the loopback interface and opens the system browser. Close the console to stop it. No IDS software or camera is needed.
+**Offline:** Extract the project, then open Selfie-Aligner.html at the top of the extracted folder. The entire demo is embedded in that file. Run the steps below using the sliders for V1.
 
-After building, run `python run.py --export` in this folder. For a standalone presentation open Selfie-Aligner.html directly. This replays eight C++ frame traces and previews PWM targets in JavaScript. INI editing and Windows measurements require Start.cmd. Restart Start.cmd after source changes.
+**Live C++:** On Windows, put Python 3.12 and MSYS2 UCRT64 g++ on PATH. Double-click Start.cmd to compile and launch. Keep the console open while presenting. The local server binds only to the loopback interface and opens the system browser. Close the console to stop it. No IDS software or camera is needed.
+
+After changing the simulator or controller, rebuild and run `python run.py --export` here to refresh the top-level HTML before running verify.py. For a standalone presentation open Selfie-Aligner.html directly. This replays eight C++ frame traces and previews PWM targets in JavaScript. INI editing and Windows measurements require Start.cmd. Restart Start.cmd after source changes.
 
 1. Select Red ring to reproduce the illuminated prototype. Drag to orbit, scroll to zoom, or press Front. Save PNG exports the model view.
 2. Remove cover to expose the corner group. Run Walking test, then Full bring-up test. Both finish off. Use All off to interrupt. Explode separates the housing, electronics, camera and lighting assembly.
@@ -16,8 +18,8 @@ After building, run `python run.py --export` in this folder. For a standalone pr
 Run these commands in PowerShell from this directory. The V1 build uses CMake and Ninja with the same compiler.
 
     .\build.cmd
-    python verify.py
     python run.py --export
+    python verify.py
     g++ -std=c++14 -I../Selfie-Aligner/SelfieAligner_LEDs ../Selfie-Aligner/SelfieAligner_LEDs/tests/host_test.cpp -o host_test.exe
     .\host_test.exe
     cmake -S ../V1 -B ../V1/build -G Ninja

@@ -4,7 +4,13 @@ Explore the IDS NXT rio lighting assembly in a browser. Switch between two PWM o
 
 ![V2 red ring and bus trace](simulation/screenshots/V2-Prototype.png)
 
-## Run the virtual bench on Windows
+## Open the simulation without installing anything
+
+Download the ZIP from the **feature/pwm-virtual-bench** branch and extract it first. Open **Selfie-Aligner.html** in a current desktop browser. It runs locally without internet, a camera, the IDS SDK or developer tools. See [START HERE.txt](START%20HERE.txt) for a two-minute walkthrough.
+
+The offline page replays eight recorded V2 C++ traces and calculates V1 targets in JavaScript. It assumes active-low LED control. Confirm the board polarity before using the driver on hardware. For editable INI files and fresh timing measurements use the live version below.
+
+## Run the live C++ bench on Windows
 
 Install Python 3.12 and MSYS2 UCRT64 GCC. With both `python` and `g++` on PATH, run the following from the repository root in PowerShell.
 

@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Selfie Aligner · Virtual lighting bench</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:#172632;font:14px 'Segoe UI',sans-serif}
+main{max-width:1510px;margin:auto;padding:0 3vw 18px}
+header,nav,.row,footer,.tools,.spread{display:flex;align-items:center;gap:10px}header,.spread,footer{justify-content:space-between}
+header{padding:22px 0}h1{font-size:23px;letter-spacing:-.8px;margin:0}h2{font-size:18px;margin:0 0 5px;letter-spacing:-.4px}
+small,p,footer{color:#596b77;font-size:13px;line-height:1.5}p{margin:4px 0 14px}b{font-weight:600}
+.tag,code,.tagline,output{font:12px Consolas,monospace;letter-spacing:.3px}
+.tag{color:#026453;background:#d7f3ea;border-radius:30px;padding:7px 13px}
+.mark{height:36px;width:36px;background:radial-gradient(circle,#1a2e3b 19%,#61e7c6 21% 31%,#1a2e3b 33%);border-radius:10px}
+nav{background:#e1e6e9;border-radius:10px;padding:4px;gap:3px}
+button,select,.file{font:600 13px 'Segoe UI';border:1px solid #d5dfe3;border-radius:8px;background:white;color:inherit;padding:10px 14px;cursor:pointer}
+button:hover,.file:hover{border-color:#0f9981;background:#eefaf7}button:disabled{opacity:.55}
+nav button{background:none;border-color:transparent;color:#50606e}nav .active{background:white;color:#132430;box-shadow:0 1px 3px #0001}
+section{display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:16px}
+aside,article,.view{background:white;border:1px solid #dce3e6;border-radius:15px;overflow:hidden}
+.view{position:relative;background:radial-gradient(ellipse at 49% 44%,#394e61,#192b3b 62%,#11202e);color:white;min-height:480px}
+.view:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#accbe529 1px,transparent 1px);background-size:22px 22px}
+canvas{width:100%;height:100%;position:absolute;inset:0;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+.top,.base{position:absolute;left:20px;right:20px;pointer-events:none}.top{top:18px}.base{bottom:17px}
+.tagline{color:#a3b7c7;font-size:11px;letter-spacing:1.2px;text-transform:uppercase}
+.tools{pointer-events:auto;gap:5px}.tools button{background:#142637dc;color:#eee;border:1px solid #ffffff35;padding:7px 11px;font-weight:500}
+.tools button:hover,.tools .active{background:#356052;border-color:#63e6c0}
+aside,article{padding:20px}.control{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;margin:9px 0;padding:12px;line-height:1.6}
+.control span:before{content:'';display:inline-block;width:10px;height:10px;margin-right:10px;border-radius:50%;background:#9ab0bc}
+#red span:before{background:#eb505a}.control.on{background:#e5faf3;border-color:#48b398;color:#075c4e}
+.control code{font-weight:bold}.primary{background:#087665;color:white;border-color:#087665;flex:1}.primary:hover{background:#095e52}
+hr{border:0;border-top:1px solid #e1e7e9;margin:16px 0}
+select{padding:7px;font-weight:400;max-width:183px}
+#note{font-size:12px;color:#546678;margin:11px 0 0}.bad{color:#b44920!important}
+article{margin-top:16px;display:grid;grid-template-columns:1fr 320px;gap:26px}svg{width:100%;height:86px;display:block;margin:6px 0}
+#stats{border-left:1px solid #dce3e6;padding-left:24px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#stats b{display:block;font:600 18px Consolas,monospace;margin-top:4px}
+footer{padding-top:13px;font-size:12px}
+input[type=range]{accent-color:#087665;width:100%;margin:8px 0 12px}.file{display:block;text-align:center}
+details{margin:8px 0}summary{cursor:pointer;font-weight:600}textarea{width:100%;height:185px;font:12px Consolas}
+[hidden]{display:none!important}
+@media(max-width:970px){header{flex-wrap:wrap}section{grid-template-columns:1fr 310px}.tagline{letter-spacing:0}.base small{display:none}.top{display:block}.tools{flex-wrap:wrap}.tools button{font-size:11px;padding:6px}.tools{margin-top:8px}article{grid-template-columns:1fr 260px}}
+@media(max-width:760px){section,article{display:block}.view{min-height:370px}aside{margin-top:12px}nav{order:3;width:100%}nav button{flex:1}#stats{border:0;padding:12px 0}footer{display:block}h1{font-size:18px}.tag{font-size:10px}}
+#playback{margin:12px 0;border-top:1px solid #dce3e6;padding-top:12px}
+#playback button{padding:7px 10px}
+#slow[aria-pressed=true]{background:#087665;color:white}
+#phase{margin:3px 0 0}
+#pulse{font:12px Consolas,monospace;display:block;margin-top:7px;color:#074e48}
+#limitInfo{display:block;margin:-5px 0 10px;font-size:12px}
+#time{white-space:normal}
+</style>
+<main>
+<header><div class="row"><div class="mark"></div><div><h1>Selfie Aligner</h1><small>Virtual lighting bench</small></div></div>
+<nav><button id="v1">V1 &nbsp; Direct PWM</button><button id="v2" class="active">V2 &nbsp; PCF8574N</button></nav><span class="tag" id="mode"></span></header>
+<section><div class="view">
+<canvas id="scene" aria-label="Rotatable camera assembly"></canvas>
+<div class="top spread"><span class="tagline">IDS NXT rio &nbsp; / &nbsp; Prototype</span>
+<div class="tools"><button id="face">Front</button><button id="iso">Isometric</button><button id="cover">Remove cover</button><button id="explode">Explode</button><button id="save">Save PNG</button></div></div>
+<div class="base spread"><span class="tagline" id="legend">Drag to orbit · Scroll to zoom</span><small id="hint" style="color:#bfd5e3">Cover hides X LEDs</small></div>
+</div>
+<aside>
+<div id="serial">
+<h2>LED controller</h2><p>SelfieAligner_LEDs 0.1.0 · e0441fa</p>
+<button id="red" class="control"><span>Red ring</span><code>P7 · OFF</code></button>
+<button id="corner" class="control"><span>X &nbsp; Corner spots</span><code>P6 · OFF</code></button>
+<button id="ring" class="control"><span>O &nbsp; White ring</span><code>P5 · OFF</code></button>
+<div class="row"><button class="primary" id="walk">▶ &nbsp; Walking test</button><button id="all">All on</button><button id="off">All off</button></div>
+<button id="full" style="width:100%;margin-top:9px">Full bring-up test · 7 patterns</button>
+<hr>
+<div class="spread"><b>Receiver</b><select id="fault"><option value="ok">Connected · 0x20</option><option value="addr">Wrong address · 0x21</option><option value="missing">Disconnected</option></select></div>
+<p id="note"></p>
+</div>
+<div hidden id="pwm">
+<h2>Direct PWM</h2><p>OUT 1 → red &nbsp; / &nbsp; OUT 2 → X + O (assumed)</p>
+<div id="sliders"></div>
+<small id="limitInfo"></small>
+<div id="playback">
+<div class="row"><button id="slow" aria-pressed="false">Slow motion · 1,000×</button><button hidden id="pause">Pause</button></div>
+<div id="timeline" hidden><output id="pulse"></output><input id="phase" aria-label="Target time in microseconds" type="range" min="0" max="9999" value="0"><small>Drag to inspect a pulse. 1 ms plays in 1 second.</small></div>
+</div>
+<div class="row"><button class="primary" id="example">Run sample INI</button><button id="stop">All off</button></div>
+<details id="editor"><summary>Load or edit INI</summary><input type="file" id="file" accept=".ini,.txt"><textarea id="config"></textarea><button id="apply">Apply INI</button></details>
+<small id="measurement"></small>
+</div>
+<div id="error" role="alert" class="bad"></div>
+</aside></section>
+<article><div><div class="spread"><h2 id="signal"></h2><code id="time"></code></div>
+<svg id="scope" viewBox="0 0 720 86" preserveAspectRatio="none"></svg>
+<small id="caption"></small></div><div id="stats"></div></article>
+<footer><span>4TECH &nbsp; / &nbsp; Selfie Aligner PoE &nbsp; · &nbsp; Experts in Teams 2026</span><span>Simulated outputs only &nbsp; · &nbsp; No camera connection</span></footer>
+</main>
+<script>
+const live=false;
+const $=id=>document.getElementById(id),layout=[[32.0412, -0.0], [30.9494, 8.2929], [27.7485, 16.0206], [22.6566, 22.6566], [16.0206, 27.7485], [8.2929, 30.9494], [-0.0, 32.0412], [-8.2929, 30.9494], [-16.0206, 27.7485], [-22.6566, 22.6566], [-27.7485, 16.0206], [-30.9494, 8.2929], [-32.0412, -0.0], [-30.9494, -8.2929], [-27.7485, -16.0206], [-22.6566, -22.6566], [-16.0206, -27.7485], [-8.2929, -30.9494], [0.0, -32.0412], [8.2929, -30.9494], [16.0206, -27.7485], [22.6566, -22.6566], [27.7485, -16.0206], [30.9494, -8.2929], [28.3841, -28.3841], [28.3841, 28.3841], [-28.3841, 28.3841], [-28.3841, -28.3841]];
+const [frames,ini,sample]=[[[64, 255, "11010101010101010101010101010101010101011", "10001100000000000011111111111111111111001"], [64, 223, "11010101010101010101010101010101010101011", "10001100000000000011111100111111111111001"], [64, 191, "11010101010101010101010101010101010101011", "10001100000000000011110011111111111111001"], [64, 159, "11010101010101010101010101010101010101011", "10001100000000000011110000111111111111001"], [64, 127, "11010101010101010101010101010101010101011", "10001100000000000011001111111111111111001"], [64, 95, "11010101010101010101010101010101010101011", "10001100000000000011001100111111111111001"], [64, 63, "11010101010101010101010101010101010101011", "10001100000000000011000011111111111111001"], [64, 31, "11010101010101010101010101010101010101011", "10001100000000000011000000111111111111001"]], "; Selfie Aligner - LED settings\n; Copy to the camera and press \"Reload light config\" in IDS NXT cockpit.\n\n[pwm]\nfrequency_hz = 1000       ; 100 - 2000\nmax_duty_percent = 80     ; thermal limit, no output goes above this\n\n[output1]                 ; Opto OUT 1\nintensity_percent = 60    ; 0 - 100\n\n[output2]                 ; Opto OUT 2\nintensity_percent = 60    ; 0 - 100\n", [1000.0, 80.0, 60.0, 60.0, 600.0, 60.0, 60.0, 600.0]];
+// Orthographic triangle rasterizer. Coordinates in mm, Z toward the lens.
+const canvas=$('scene'), ctx=canvas.getContext('2d'), tau=Math.PI*2;
+let covered=true,yaw=.85,pitch=.24,zoom=1,split=0,levels=[0,0,0],pending=false;
+function redraw(){
+    if(!pending) requestAnimationFrame(()=>{pending=false;render()});
+    pending=true;
+}
+function render(){
+    const ratio=Math.min(2,devicePixelRatio+0.5,1500/canvas.clientWidth);
+    const w=canvas.width=Math.round(canvas.clientWidth*ratio);
+    const h=canvas.height=Math.round(canvas.clientHeight*ratio);
+    if(!w||!h)return;
+    const img=ctx.createImageData(w,h), pixels=new Uint32Array(img.data.buffer);
+    const depth=new Float32Array(w*h).fill(-1e5);
+    const scale=Math.min(w/(183+split*120),h/(134+split*24))*zoom;
+    const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+    let lights=[];
+    let axis=0;
+    function project(x,y,z){
+        if(axis===1)[x,y,z]=[z,y,x];
+        if(axis===2)[x,y,z]=[x,z,y];
+        z+=split?-6:3;
+        const q=z*cy-x*sy;
+        return [w/2+scale*(x*cy+z*sy),h*.52+scale*(sp*q-cp*y),q*cp+sp*y];
+    }
+    function triangle(a,b,c,color,shine=0){
+        const dx=b[0]-a[0],dy=b[1]-a[1],dz=(b[2]-a[2])*scale;
+        const ex=c[0]-a[0],ey=c[1]-a[1],ez=(c[2]-a[2])*scale;
+        const det=dx*ey-dy*ex;
+        if(Math.abs(det)<.00001)return;
+        const nx=(dy*ez-dz*ey)/det,ny=(dz*ex-dx*ez)/det;
+        const len=Math.sqrt(nx*nx+ny*ny+1);
+        const diff=Math.max(0,(-.42*nx-.78*ny+.46)/len);
+        const spec=Math.pow(Math.max(0,(-.27*nx-.42*ny+.866)/len),22)*70;
+        const k=.48+.78*diff+.22*Math.pow(1-1/len,3)+shine;
+        const channel=v=>Math.min(255,(v&255)*k+spec)|0;
+        const rgba=0xff000000|channel(color>>16)|(channel(color>>8)<<8)|(channel(color)<<16);
+        const lo=Math.max(0,Math.ceil(Math.min(a[0],b[0],c[0]))),hi=Math.min(w-1,Math.max(a[0],b[0],c[0]));
+        const top=Math.max(0,Math.ceil(Math.min(a[1],b[1],c[1]))),bottom=Math.min(h-1,Math.max(a[1],b[1],c[1]));
+        for(let y=top;y<=bottom;y++){
+            let u=((lo-a[0])*ey-(y-a[1])*ex)/det,v=((y-a[1])*dx-(lo-a[0])*dy)/det;
+            for(let x=lo,i=y*w+x;x<=hi;x++,i++,u+=ey/det,v-=dy/det){
+                if(u<0||v<0||u+v>1)continue;
+                const z=a[2]+(u*dz+v*ez)/scale;
+                if(z>=depth[i]){depth[i]=z;pixels[i]=rgba}
+            }
+        }
+    }
+    function quad(a,b,c,d,col,s){triangle(a,b,c,col,s);triangle(a,c,d,col,s)}
+    function box(x,y,z,width,height,length,col,bevel=0){
+        let prev;
+        const a=width/2,b=height/2,r=Math.min(bevel,a,b,length/2);
+        for(let [zz,inset] of [[-length/2,r],[-length/2+r,0],[length/2-r,0],[length/2,r]]){
+            const u=a-inset,v=b-inset,t=Math.min(u,v,r*.7);
+            const ring=[[-u+t,v],[u-t,v],[u,v-t],[u,-v+t],[u-t,-v],[-u+t,-v],[-u,-v+t],[-u,v-t]].map(([i,j])=>project(x+i,y+j,z+zz));
+            for(let i=0;i<8;i++){
+                let j=(i+1)%8;
+                if(prev)quad(prev[i],prev[j],ring[j],ring[i],col);
+                if(Math.abs(zz)==length/2)triangle(project(x,y,z+zz),ring[i],ring[j],col);
+            }
+            prev=ring;
+        }
+    }
+    function lathe(x,y,z,profile,n=56){
+        let prev;
+        for(let [r,d,col,s] of profile){
+            let ring=[];
+            for(let i=0;i<n;i++) ring.push(project(x+r*Math.cos(i*tau/n),y+r*Math.sin(i*tau/n),z+d));
+            if(prev)for(let i=0;i<n;i++){
+                const j=(i+1)%n;
+                quad(prev[i],prev[j],ring[j],ring[i],col,s);
+            }
+            prev=ring;
+        }
+    }
+    function tube(x,y,z,r,l,col,n=40){
+        lathe(x,y,z,[[0,0],[r,0,col],[r,l,col],[0,l,col]],n);
+    }
+    const steel=0xb3c3cb,ink=0x19242e,grey=0x435160,mint=0x41cfb0,board=0x12655d;
+    const rear=-51-48*split, front=47+32*split;
+    const black=0x282629,edge=0x383639,trim=0x181719,gold=0xc49a50;
+    // Circular or rounded-square cross sections joined along the local axis.
+    function shell(z,profile,x=0,y=0){
+        let prev;
+        for(const [r,corner,d,color] of profile){
+            const ring=[];
+            for(let i=0;i<96;i++){
+                const angle=i*tau/96;
+                const u=Math.cos(angle),v=Math.sin(angle);
+                const a=Math.max(Math.abs(u),Math.abs(v)),b=Math.min(Math.abs(u),Math.abs(v));
+                const t=r-corner;
+                const k=b*r/a<=t?r/a:t*(a+b)+Math.sqrt(Math.max(0,corner*corner-t*t*(a-b)*(a-b)));
+                ring.push(project(x+k*u,y+k*v,z+d));
+            }
+            if(prev)for(let i=0;i<96;i++){
+                let j=(i+1)%96;
+                quad(prev[i],prev[j],ring[j],ring[i],color);
+            }
+            prev=ring;
+        }
+    }
+    // The mounting plates belong to the camera. The robot wrist is omitted.
+    const sage=0xa6bdb6, alloy=0xb6c8c8, rose=0xe6bbb3;
+    box(0,0,0,44,34,73,0xdedcdb,1.5);
+    box(0,0,-35,45,35,3.2,trim,.65);
+    box(0,0,rear,46,36,29,rose,1.5);
+    box(0,0,rear-14,45.6,35.6,2,0x956e68,.6);
+    box(0,0,rear-14.7,45.3,35.3,1.5,0xf2cdc4,.7);
+    for(const y of [-11,11])tube(0,y,rear-15.6,.62,.2,grey,16);
+    const bracketEnd=23, bracketBack=-65;
+    box(0,-19,-21,62+26*split,3,88,alloy,.5);
+    box(0,-25,-24,32,9,72,0xc5a994,1);
+    for(const side of [-1,1]){
+        const x=side*(31+split*13);
+        box(x,-2,-21,2,31,88,alloy,.45);
+        box(x,-18,-21,2.2,1,88,grey,.2);
+        // Extrude the tapered lower flange along X.
+        const outline=[[bracketBack,-18.5],[bracketEnd,-18.5],[bracketEnd,-28],
+            [10,-38],[-56,-38],[bracketBack,-29]];
+        const face=dx=>outline.map(([z,y])=>project(x+dx,y,z));
+        const a=face(-1),b=face(1);
+        for(let i=0;i<a.length;i++){
+            const j=(i+1)%a.length;
+            quad(a[i],a[j],b[j],b[i],0x849899);
+            for(const panel of [a,b])triangle(panel[0],panel[i],panel[j],alloy);
+        }
+        axis=2;
+        for(const z of [-56,-37,-18,1,13]){
+            tube(side*(26+split*13),z,-21,2.1,4,grey,24);
+            tube(side*(26+split*13),z,-21.15,1.35,4.3,steel,16);
+        }
+        axis=0;
+    }
+    // Rasterize the two-line marking against the same depth buffer as the shell.
+    function mark(x,y,z,dx,dz,width){
+        const label=document.createElement('canvas');
+        label.width=256;label.height=144;
+        const pen=label.getContext('2d');
+        pen.font='bold 68px Arial';pen.textAlign='center';
+        pen.fillText('Selfie',128,58);pen.fillText('Aligner',128,122);
+        const mask=pen.getImageData(0,0,256,144).data;
+        for(let j=0;j<144;j++)for(let i=0;i<256;i++){
+            if(mask[4*(j*256+i)+3]<128)continue;
+            const u=(i-128)*width/256;
+            const [px,py,d]=project(x+dx*u,y+(72-j)*width/256,z+dz*u);
+            const k=Math.round(py)*w+Math.round(px);
+            if(px>=0&&px<w-1&&d>=depth[k]-.5)pixels[k]=0xff292529;
+        }
+    }
+    if(split){
+        const z=-37-19*split;
+        box(0,0,z,42,32,1.6,board);
+        box(0,0,z+2.5,21,8,3,ink,.7);
+        for(let i=-7;i<=7;i+=2)for(let y of [-5,5])box(i*1.27,y,z+1.2,1,2.6,1,steel);
+        for(let x of [-15,15])tube(x,0,z,3.2,7,grey);
+        for(let x=-15;x<=15;x+=5)box(x,10,z+1,3,3,2,0xd5a35f);
+    }
+    if(split){
+        tube(0,0,36.5,13,1.4,steel);
+        tube(0,0,37.9,11,1.1,ink);
+        tube(0,0,39,7,.5,0x133745);
+        box(0,0,39.65,7.4,5,.2,0x397584);
+    }
+    // Recessed front plate, optical barrel, knurled focus ring
+    const closed=covered&&!split;
+    if(covered){
+        const z=front+split*43;
+        shell(z,[[22,1,-24],[36,13,-24,sage],[39,16,-23,sage],[41,18,-20,sage],
+            [41,18,-18,0xc3dbd0],[40.6,17.6,-17.6,grey],[41,18,-17.2,sage],
+            [41,18,10,sage],[40,17,11,sage],[35,35,11,edge],[35,35,-16,edge],[22,1,-24,sage]]);
+        // Dark rubber lip around the inset grey faceplate.
+        shell(z,[[39,16,9],[41.5,18.5,10,trim],[42,19,11,edge],[42,19,14,black],
+            [41,18,15,edge],[38,15,15,black],[37,14,14,edge],[37,14,12,trim],
+            [33.6,33.6,12,0x929092],[33,33,11.4,grey],[33,33,8,edge],[39,16,9,trim]]);
+        for(const sign of [-1,1])box(0,sign*19.5,z-23.9,44,5,.4,sage);
+        for(const x of [-29,29])for(const y of [-29,29]){
+            tube(x,y,z+12.02,2.75,.1,trim,32);
+            tube(x,y,z+12.13,2.24,.2,0xaaa7a4,24);
+            tube(x,y,z+12.34,1.05,.1,edge,6);
+        }
+        if(Math.abs(sy)>.12)mark(-Math.sign(sy)*41.1,0,z-3,0,Math.sign(sy),26);
+    }
+    if(cy<-.12)mark(0,0,rear-15.55,-1,0,24);
+    shell(front,[[0,0,-10],[34,10,-10,trim],[36,12,-8,black],[36,12,1,black],[35,11,2,edge],[0,0,2,closed?0x26212b:0x154744]]);
+    if(!closed)for(let x of [-31,31])for(let y of [-31,31]){
+        tube(x,y,front+2,1.55,1,steel,20);
+        tube(x,y,front+3,.9,.08,ink,6);
+    }
+    lathe(0,0,front,[[0,2],[26,2,ink],[26,3,grey],[24,4,steel],[15,4,ink],[15,7,grey],[13,8,steel],[13,11,ink],[12,12,grey],[10,12,ink],[9,11,steel],[8,10,0x111f36],[6,11,0x225477],[4,11.6,0x122d4d],[0,12,0x070e1e]],80);
+    for(let i=0;i<56;i++)tube(13*Math.cos(i*tau/56),13*Math.sin(i*tau/56),front+7.5,.47,3.5,grey,6);
+    tube(-3,3,front+12,1.1,.04,0x8acbef,16);
+    tube(-4.7,1,front+12,.45,.04,steel,12);
+    function lamp(x,y,z,r,group){
+        const value=levels[group]/100,red=group===0;
+        tube(x,y,z,r*1.23,.6,0xbb9142,16);
+        const glass=red?0xbc1a2a:0x7896aa;
+        lathe(x,y,z,[[0,.6],[r,.6,ink],[r,1.6,glass,value],[.84*r,2.2,glass,value],[.55*r,2.65,red?0xf34039:0xa6bfce,value*.65],[0,2.8,red?0xfd6354:steel,value*1.8]],16);
+        if(value)lights.push([...project(x,y,z+2.8),r,value,red]);
+    }
+    layout.forEach(([x,y],i)=>lamp(x,y,front+2.1,2.5,i<24?2:1));
+    for(let i=0;i<24;i++)lamp(21*Math.cos(i*tau/24),21*Math.sin(i*tau/24),front+4,1.95,0);
+    if(closed){
+        const red=levels[0]/100;
+        lathe(0,0,front,[[18,4],[18,7,0x634649,red],[19,8,0xd6a7af,red],[23,8,0xe0b5bc,red],[24,7,0x895e65,red],[24,4,0x512026]],80);
+        lights=lights.filter(l=>!l[5]);
+        if(red)for(let i=0;i<72;i++)lights.push([...project(21*Math.cos(i*tau/72),21*Math.sin(i*tau/72),front+8.1),2.35,red*.62,true]);
+    }
+    ctx.putImageData(img,0,0);
+    ctx.globalCompositeOperation='lighter';
+    for(let [x,y,z,r,v,red] of lights){
+        if(cy*cp<.03||depth[Math.round(y)*w+Math.round(x)]>z+1)continue;
+        let radius=scale*r*3.7;
+        let g=ctx.createRadialGradient(x,y,0,x,y,radius);
+        const c=red?'255,28,18':'188,227,255';
+        g.addColorStop(0,'rgba(255,255,255,'+v+')');
+        for(let [f,a] of [[.13,.76],[.26,.33],[.5,.09],[1,0]])g.addColorStop(f,'rgba('+c+','+a*v+')');
+        ctx.fillStyle=g;ctx.fillRect(x-radius,y-radius,2*radius,2*radius);
+    }
+    ctx.globalCompositeOperation='source-over';
+}
+let last;
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);last=[e.clientX,e.clientY]};
+canvas.onpointermove=e=>{
+    if(!last)return;
+    yaw+=(e.clientX-last[0])*.009;
+    pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-last[1])*.009));
+    last=[e.clientX,e.clientY];redraw();
+};
+canvas.onlostpointercapture=()=>last=null;
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.min(2.5,Math.max(.5,zoom*Math.exp(-e.deltaY*.001)));redraw()};
+new ResizeObserver(redraw).observe(canvas);
+
+const hex=n=>'0x'+n.toString(16).toUpperCase().padStart(2,'0');
+$('mode').textContent=live?'●  Local C++':'●  Offline replay';
+let version=2,mask=0,latched=0,token=0,timer,walking=false,settings=[1000,80,0,0];
+const buttons=['red','corner','ring'];
+function error(e){$('error').textContent=e?String(e):''}
+async function call(input){
+    const res=await fetch('/simulate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)});
+    if(!res.ok)throw Error(await res.text());
+    return res.json();
+}
+function plot(title,time,caption,stats,rows){
+    $('signal').textContent=title;$('time').textContent=time;$('caption').textContent=caption;
+    $('stats').innerHTML=stats.map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('');
+    let svg='';
+    rows.forEach(([label,values],i)=>{
+        const y=9+43*i;
+        svg+='<text x="0" y="'+(y+17)+'" font-family="Consolas" font-size="14" fill="#526673">'+label+'</text>';
+        let path='';
+        values.forEach(([fraction,on],j)=>{
+            let x=63+655*fraction,h=y+(on?0:23);
+            path+=j?'H'+x+'V'+h:'M'+x+' '+h;
+        });
+        svg+='<path d="M63 '+(y+23)+'H718" stroke="#d7e0e5"/><path d="'+path+'H718" fill="none" stroke="'+(i?'#4766ae':'#008972')+'" stroke-width="2.3"/>';
+    });
+    $('scope').innerHTML=svg;
+}
+function cancel(){
+    clearTimeout(timer);walking=false;$('full').textContent='Full bring-up test · 7 patterns';$('walk').textContent='▶  Walking test';
+}
+async function write(n,auto=false){
+    if(!auto)cancel();
+    const serial=++token;
+    mask=n;error('');
+    try{
+        const [address,data,clock,sda]=live?await call({mask:n}):frames[n];
+        if(token!==serial)return false;
+        const ok=$('fault').value==='ok';
+        if(ok)latched=(~data&255)>>5;
+        levels=buttons.map((id,i)=>{
+            const bit=4>>i,requested=!!(n&bit);
+            $(id).classList.toggle('on',requested);
+            $(id).setAttribute('aria-pressed',requested);
+            $(id).querySelector('code').textContent='P'+(7-i)+' · '+(requested?'ON':'OFF');
+            return latched&bit?100:0;
+        });
+        $('note').className=ok?'':'bad';
+        $('note').textContent=ok?'Simulation assumes active-low LED control. The driver cannot read acknowledgements.':'Write ignored. Buttons show requests. The powered receiver holds its previous state, even after All off. Reconnect to resend.';
+        const trace=s=>Array.from(s,(c,i)=>[i/s.length,+c]);
+        plot('I²C transmitter','1 ms / phase · '+clock.length+' ms','Pin 7 = SCL · Pin 8 = SDA · Both ACK slots show released SDA. Timing uses a virtual clock.',
+            [['Write address',hex(address)],['Data byte',hex(data)],['Requested P7–P5',(data>>5).toString(2).padStart(3,'0')],['Latched byte',hex(255-(latched<<5))]],
+            [['SCL',trace(clock)],['SDA',trace(sda)]]);
+        redraw();return true;
+    }catch(e){error(e);cancel();return false}
+}
+buttons.forEach((id,i)=>$(id).onclick=()=>write(mask^(4>>i)));
+$('off').onclick=()=>write(0);$('all').onclick=()=>write(7);
+$('fault').onchange=()=>write(mask);
+$('walk').onclick=()=>sequence(false);
+$('full').onclick=()=>sequence(true);
+async function sequence(full){
+    if(walking)return write(0);
+    walking=true;$('walk').textContent='■  Stop';
+    const steps=full?[4,2,1,6,5,3,7,0]:[4,2,1,0];
+    if(full)$('full').textContent='Stop bring-up test';
+    async function next(){
+        const step=steps.shift();
+        if(!await write(step,true)||!walking)return;
+        if(full && step)$('full').textContent='Stop bring-up test · '+(8-steps.length)+' / 7';
+        if(steps.length)timer=setTimeout(next,full?1500:1000);else cancel();
+    }
+    next();
+};
+const sliders=['Frequency','Duty limit','OUT 1 · Red','OUT 2 · White'];
+$('sliders').innerHTML=sliders.map((name,i)=>'<label class="spread" for="s'+i+'">'+name+'<output id="o'+i+'"></output></label><input type="range" id="s'+i+'" min="'+(i?0:100)+'" max="'+(i?100:2000)+'">').join('');
+function format(v){
+    return '[pwm]\nfrequency_hz = '+v[0]+'\nmax_duty_percent = '+v[1]+'\n[output1]\nintensity_percent = '+v[2]+'\n[output2]\nintensity_percent = '+v[3];
+}
+function sync(v){
+    v.forEach((x,i)=>{$('s'+i).value=x;$('o'+i).textContent=x+(i?'%':' Hz')});
+}
+function preview(v){
+    let [f,cap,a,b]=v,period=Math.floor(1e6/f);
+    const channel=x=>[x,Math.min(x,cap),Math.floor(period*Math.min(x,cap)/100)];
+    return [f,cap,...channel(a),...channel(b)];
+}
+// At 1,000x slowdown, one real millisecond advances one simulated microsecond.
+const windowUs=10000;
+let slow=false, paused=false, elapsed=0, lastTime=0, animation=0;
+let target={period:1000,t1:0,t2:0,d1:0,d2:0};
+function displayPulse(){
+    const {period,t1,t2,d1,d2}=target;
+    const phase=elapsed%period;
+    const red=slow?+(phase<t1)*100:d1;
+    const white=slow?+(phase<t2)*100:d2;
+    if(levels[0]!==red || levels[1]!==white || levels[2]!==white){
+        levels=[red,white,white];
+        redraw();
+    }
+    if(!slow)return;
+    $('phase').value=Math.floor(elapsed);
+    $('pulse').textContent=(elapsed/1000).toFixed(3)+' ms · Red '+(red?'ON':'OFF')+' · White '+(white?'ON':'OFF');
+    $('cursor').setAttribute('transform','translate('+(63+655*elapsed/windowUs)+' 0)');
+}
+function advance(now){
+    elapsed+=Math.max(0,now-lastTime);
+    lastTime=now;
+    if(elapsed>=windowUs)elapsed%=target.period;
+    displayPulse();
+    animation=requestAnimationFrame(advance);
+}
+function playback(enable,hold=false){
+    cancelAnimationFrame(animation);
+    if(!slow || !enable)elapsed=0;
+    slow=enable;
+    paused=hold;
+    $('slow').setAttribute('aria-pressed',slow);
+    $('slow').textContent=slow?'Exit slow motion':'Slow motion · 1,000×';
+    $('pause').hidden=$('timeline').hidden=!slow;
+    $('pause').textContent=paused?'Resume':'Pause';
+    $('cursor').style.display=slow?'':'none';
+    displayPulse();
+    if(slow&&!paused){
+        lastTime=performance.now();
+        animation=requestAnimationFrame(advance);
+    }
+}
+$('slow').onclick=()=>playback(!slow);
+$('pause').onclick=()=>playback(true,!paused);
+$('phase').oninput=()=>{elapsed=+$('phase').value;playback(true,true)};
+function waveform(period,on){
+    if(on===0 || on===period)return [[0,on>0]];
+    const points=[];
+    for(let start=0;start<windowUs;start+=period){
+        points.push([start/windowUs,true]);
+        if(start+on<windowUs)points.push([(start+on)/windowUs,false]);
+    }
+    return points;
+}
+function show(r,dragging=false){
+    const [f,cap,a,d1,t1,b,d2,t2,m1,m2]=r;
+    const values=[f,cap,a,b];
+    if(!dragging)settings=values;
+    sync(values);
+    const period=Math.floor(1e6/f);
+    target={period,t1,t2,d1,d2};
+    const limited=[a>cap?'red':'',b>cap?'white':''].filter(Boolean);
+    $('limitInfo').textContent=limited.length?'Duty limit caps '+limited.join(' and ')+' at '+cap+'%.':'Duty limit caps each output only above '+cap+'%.';
+    plot('Target PWM','10 ms view · '+period+' µs / cycle',
+        !d1&&!d2?'Both outputs are off. Run the sample INI or raise an output and the duty limit.':
+        'High = LED on. Frequency sets cycles per second. Duty sets the fraction of each cycle spent on.',
+        [['OUT 1 duty',d1+'%'],['OUT 2 duty',d2+'%'],['Red on-time',t1+' µs'],['White on-time',t2+' µs']],
+        [['OUT 1',waveform(period,t1)],['OUT 2',waveform(period,t2)]]);
+    $('scope').insertAdjacentHTML('beforeend','<path id="cursor" d="M0 1V85" stroke="#db572a" stroke-width="2" style="display:none"/>');
+    if(slow)$('cursor').style.display='';
+    displayPulse();
+    $('measurement').textContent=live&&m1!=null?'Windows sample (300 ms): '+m1.toFixed(1)+'% / '+m2.toFixed(1)+'%. OS scheduling can distort timing.':live?'Move a slider or run the sample to measure Windows timing.':'Offline target preview. Start.cmd enables live C++ and INI import.';
+}
+async function apply(text,v){
+    const id=++token;error('');
+    if(!live){show(v?preview(v):sample);return}
+    $('measurement').textContent='Sampling C++ outputs…';
+    try{
+        const r=await call({ini:text,previous:settings});
+        if(id===token)show(r);
+    }catch(e){if(id===token){show(preview(settings));error(e);$('measurement').textContent='Last applied state retained.'}}
+}
+sliders.forEach((_,i)=>{
+    const get=()=>sliders.map((_,j)=>+$('s'+j).value);
+    $('s'+i).oninput=()=>{
+        token++;
+        error('');
+        show(preview(get()),true);
+        if(live)$('measurement').textContent='Live target preview. Release to measure Windows timing.';
+    };
+    $('s'+i).onchange=()=>{let v=get();$('config').value=format(v);apply(format(v),v)};
+});
+$('config').value=ini;$('editor').hidden=!live;
+$('file').onchange=async()=>{if($('file').files[0])$('config').value=await $('file').files[0].text()};
+$('apply').onclick=()=>apply($('config').value);
+$('example').onclick=()=>{ $('config').value=ini;apply(ini) };
+$('stop').onclick=()=>{const v=[settings[0],settings[1],0,0];$('config').value=format(v);apply(format(v),v)};
+function switchTo(n){
+    if(version===n)return;
+    $('config').value=ini;
+    if(version===1)playback(false);
+    version=n;cancel();token++;error('');
+    $('v1').classList.toggle('active',n===1);$('v2').classList.toggle('active',n===2);
+    $('serial').hidden=n===1;$('pwm').hidden=n===2;
+    latched=0;$('fault').value='ok';levels=[0,0,0];redraw();
+    if(n===2)write(0);else show(preview([1000,80,0,0]));
+}
+$('v1').onclick=()=>switchTo(1);$('v2').onclick=()=>switchTo(2);
+$('face').onclick=()=>{yaw=pitch=0;zoom=1;split=0;update()};
+$('iso').onclick=()=>{yaw=.85;pitch=.24;zoom=1;split=0;update()};
+$('explode').onclick=()=>{split=1-split;yaw=split?1.08:.85;pitch=.24;zoom=1;update()};
+$('cover').onclick=()=>{covered=!covered;update()};
+function update(){
+    $('cover').textContent=covered?'Remove cover':'Fit cover';
+    $('hint').textContent=covered&&!split?'Cover hides X LEDs':'All groups exposed';
+    $('explode').classList.toggle('active',!!split);
+    $('legend').textContent=split?'Rear cover  /  PCB  /  Rio  /  LED plate':'Drag to orbit · Scroll to zoom';redraw();
+}
+$('save').onclick=()=>{
+    const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;
+    const c=out.getContext('2d');c.fillStyle='#203242';c.fillRect(0,0,out.width,out.height);c.drawImage(canvas,0,0);
+    const link=document.createElement('a');link.href=out.toDataURL();link.download='Selfie-Aligner-V'+version+'.png';link.click();
+};
+write(0);
+
+</script></html>

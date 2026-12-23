@@ -32,7 +32,7 @@ def simulate(command):
         return [int(fields[0]), int(fields[1]), *fields[2:]]
     return list(map(float, fields))
 
-def build_page():
+def build_page(*, offline=False):
     traces = [simulate({'mask': i}) for i in range(8)]
     for i, (addr, data, clock, sda) in enumerate(traces):
         assert addr == 64 and data == 255 - i*32
@@ -40,7 +40,7 @@ def build_page():
     example = simulate({'ini': ini})[:8]
     assert example[:8] == [1000,80,60,60,600,60,60,600]
     page = pathlib.Path('index.template').read_text(encoding='utf8')
-    for key, value in {'DATA':json.dumps([traces, ini, example]),
+    for key, value in {'LIVE':json.dumps(not offline), 'DATA':json.dumps([traces, ini, example]),
                        'LAYOUT':pathlib.Path('layout.json').read_text(),
                        'MODEL':pathlib.Path('model.js').read_text(encoding='utf8'),
                        'APP':pathlib.Path('app.js').read_text(encoding='utf8')}.items():
@@ -79,10 +79,12 @@ class Handler(BaseHTTPRequestHandler):
             self.send(str(exc).encode(),'text/plain',400)
 
 if __name__ == '__main__':
-    page = build_page()
     if '--export' in sys.argv:
-        pathlib.Path('Selfie-Aligner.html').write_bytes(page)
+        output = root.parent / 'Selfie-Aligner.html'
+        output.write_bytes(build_page(offline=True))
+        print('Created', output)
     else:
+        page = build_page()
         server = ThreadingHTTPServer(('127.0.0.1',0),Handler)
         url = 'http://127.0.0.1:'+str(server.server_port)
         print('Selfie Aligner |',url,'| Close this window to stop.',flush=True)

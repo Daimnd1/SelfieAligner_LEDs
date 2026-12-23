@@ -1,7 +1,9 @@
 """Rebuild-independent checks for the desktop simulator."""
-from run import simulate, build_page
+from run import simulate, build_page, root
 
-build_page()
+# Compare text so Windows and Unix checkouts can use different line endings.
+export = (root.parent / 'Selfie-Aligner.html').read_text(encoding='utf8')
+assert export == build_page(offline=True).decode('utf8'), 'Refresh the demo with python run.py --export'
 for mask in range(8):
     address, data, clock, sda = simulate({'mask': mask})
     bits = ''.join(sda[i] for i in range(1,len(clock)) if clock[i-1:i+1]=='01')

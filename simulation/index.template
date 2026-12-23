@@ -88,6 +88,7 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:600}textarea{width:100%;
 <footer><span>4TECH &nbsp; / &nbsp; Selfie Aligner PoE &nbsp; · &nbsp; Experts in Teams 2026</span><span>Simulated outputs only &nbsp; · &nbsp; No camera connection</span></footer>
 </main>
 <script>
+const live=@@LIVE@@;
 const $=id=>document.getElementById(id),layout=@@LAYOUT@@;
 const [frames,ini,sample]=@@DATA@@;
 @@MODEL@@
